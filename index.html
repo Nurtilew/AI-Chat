@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ChatMaster — Portfolio Chat</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --accent:#0ea35a;
+    --accent-2:#067a42;
+    --muted:#6b7280;
+    --glass: rgba(255,255,255,0.6);
+    --card:#fbfffb;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Arial;
+    background: linear-gradient(180deg,#f7fff7 0%, #e8fff0 100%);
+    color:#07221a;
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  header{
+    position:sticky; top:0; z-index:40;
+    backdrop-filter: blur(6px);
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.85));
+    border-bottom:1px solid rgba(6,122,66,0.06);
+  }
+  .nav {
+    max-width:1100px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; padding:12px 18px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex; gap:10px; align-items:center;
+  }
+  .logo {
+    width:44px;height:44px;border-radius:10px;
+    background: linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow: 0 6px 18px rgba(10,120,70,0.18);
+    display:flex; align-items:center; justify-content:center;
+    color:white; font-weight:800; font-size:18px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .title {
+    display:flex; flex-direction:column; line-height:1;
+  }
+  .title .main{ font-weight:700; font-size:15px; color:#053d2a }
+  .title .sub{ font-size:11px; color:var(--muted) }
+
+  .actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .search {
+    display:flex; align-items:center; gap:8px;
+    background:#effff1; padding:6px 10px; border-radius:999px; border:1px solid rgba(6,122,66,0.06);
+    transition: all .18s ease;
+    flex:1;
+    min-width:120px;
+  }
+  .search input{ border:0; outline:0; background:transparent; width:100%; font-size:14px }
+  .button{
+    background:var(--accent); color:white; border:0; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:600;
+    box-shadow: 0 6px 18px rgba(14,163,90,0.12);
+  }
+  .ghost{ background:transparent; color:var(--accent-2); border:1px solid rgba(6,122,66,0.12); padding:8px 10px; border-radius:10px; cursor:pointer; font-weight:600 }
+
+  .wrap{ max-width:1100px; margin:18px auto; width:100%; padding:0 16px; flex:1; display:flex; gap:20px; flex-wrap:wrap;}
+  .sidebar{
+    flex: 1 1 320px;
+    max-width:34%;
+    background:linear-gradient(180deg, rgba(255,255,255,0.8), var(--card));
+    border-radius:14px; padding:14px; box-shadow: 0 8px 30px rgba(6,122,66,0.06);
+    display:flex; flex-direction:column; gap:12px; height:auto;
+    min-height:400px;
+  }
+  .maincard{
+    flex: 2 1 600px; min-width:0;
+    background:linear-gradient(180deg,#fff, #f8fff9);
+    border-radius:14px; padding:0; box-shadow: 0 10px 36px rgba(6,122,66,0.06);
+    display:flex; flex-direction:column; overflow:hidden; height:auto;
+    min-height:400px;
+  }
+
+  .profile{display:flex; gap:12px; align-items:center}
+  .avatar{ width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent-2),var(--accent)); display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+  .info .name{ font-weight:700; color:#083f29 } .info .role{ font-size:13px; color:var(--muted) }
+  .levels{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px }
+  .chip{ background:rgba(6,122,66,0.06); color:var(--accent-2); padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px }
+
+  .sidebar hr{ border:none; height:1px; background:linear-gradient(90deg, rgba(6,122,66,0.06), transparent); margin:8px 0 6px }
+
+  .side-actions{ display:flex; gap:8px; flex-direction:column }
+  .side-actions button{ text-align:left; padding:10px; border-radius:10px; border:1px solid rgba(6,122,66,0.06); background:transparent; cursor:pointer; }
+
+  .chat-top{
+    padding:14px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; border-bottom:1px solid rgba(6,122,66,0.04);
+  }
+  .chat-scroll{
+    padding:18px; overflow:auto; flex:1; display:flex; flex-direction:column; gap:12px;
+    background: linear-gradient(180deg, rgba(245,255,248,0.6), transparent);
+  }
+  .msg{
+    max-width:76%; padding:12px 14px; border-radius:12px; line-height:1.4; word-break:break-word;
+    box-shadow: 0 6px 18px rgba(6,122,66,0.04);
+  }
+  .msg.bot{ background: linear-gradient(180deg,#ffffff, #f2f7f2); align-self:flex-start; border-bottom-left-radius:6px; color:#08332a }
+  .msg.user{ background: linear-gradient(180deg,#dfffe6,#c8f6d6); align-self:flex-end; border-bottom-right-radius:6px; color:#063d2a; font-weight:600 }
+
+  .meta{ display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); margin-top:6px }
+  .meta .ts{ font-variant-numeric: tabular-nums }
+
+  .composer{
+    display:flex; gap:8px; padding:12px; border-top:1px solid rgba(6,122,66,0.04); background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.8));
+    flex-wrap:wrap;
+  }
+  .composer textarea{ flex:1 1 200px; resize:none; padding:12px; border-radius:10px; border:1px solid rgba(6,122,66,0.06); font-size:15px; min-height:52px }
+  .composer .send{ background:linear-gradient(180deg,var(--accent),var(--accent-2)); color:white; border:0; padding:12px 16px; border-radius:10px; cursor:pointer; font-weight:700 }
+  .composer .minor{ background:transparent; border:1px solid rgba(6,122,66,0.08); padding:10px 12px; border-radius:10px; cursor:pointer }
+
+  .muted{ color:var(--muted); font-size:13px }
+  .flex{ display:flex; gap:8px; align-items:center }
+  .fill{ flex:1 }
+
+  /* responsive */
+  @media (max-width:1024px){
+    .wrap{ flex-direction:column; gap:12px; padding:12px; }
+    .sidebar{ max-width:100%; width:100%; height:auto; }
+    .maincard{ max-width:100%; width:100%; height:auto; }
+  }
+  @media (max-width:600px){
+    .actions{flex-direction:column; align-items:flex-start;}
+    .search{width:100%;}
+    .title .main{ font-size:14px }
+    .brand .logo{ width:40px;height:40px }
+    .composer{flex-direction:column;}
+  }
+
+  @keyframes pulse {
+    0%{ transform: translateY(0) }
+    50%{ transform: translateY(-3px) }
+    100%{ transform: translateY(0) }
+  }
+  .typing-dots{ display:inline-block; width:40px; text-align:left }
+  .typing-dots span{ display:inline-block; width:6px; height:6px; background:var(--muted); border-radius:50%; margin-right:6px; opacity:.6; transform:translateY(0); animation: jump .9s infinite; }
+  .typing-dots span:nth-child(2){ animation-delay: .12s }
+  .typing-dots span:nth-child(3){ animation-delay: .24s }
+  @keyframes jump { 0%{ transform: translateY(0); opacity:.4 } 50%{ transform: translateY(-6px); opacity:1 } 100%{ transform: translateY(0); opacity:.4 } }
+</style>
+
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">
+      <div class="logo">CM</div>
+      <div class="title">
+        <div class="main">ChatMaster</div>
+        <div class="sub">Portfolio — Adaptive AI chat demo</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <div class="search" title="Search messages">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="opacity:.8"><path d="M21 21l-4.35-4.35" stroke="#066b40" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#066b40" stroke-width="1.6"/></svg>
+        <input id="globalSearch" placeholder="Іздеу... (Enter)" />
+      </div>
+
+      <button class="ghost" id="downloadBtn" title="Download conversation">Export</button>
+      <button class="button" id="connectBtn">Connect</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="sidebar" aria-hidden="false">
+    <div class="profile">
+      <div class="avatar">CM</div>
+      <div class="info">
+        <div class="name">ChatMaster</div>
+        <div class="role muted">Adaptive chat • portfolio demo</div>
+        <div class="levels" style="margin-top:8px">
+          <div class="chip">Responsive</div>
+          <div class="chip">Search</div>
+          <div class="chip">Export</div>
+        </div>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="muted" style="font-weight:700">Shortcuts</div>
+    <div class="side-actions">
+      <button id="btnClear">Clear conversation</button>
+      <button id="btnExample">Insert example prompts</button>
+      <button id="btnTheme">Toggle theme</button>
+    </div>
+
+    <div style="margin-top:auto; font-size:13px; color:var(--muted)">
+      <div style="margin-top:10px">Usage tip: press Enter to send. Shift+Enter for newline.</div>
+    </div>
+  </aside>
+
+  <section class="maincard" role="main">
+    <div class="chat-top">
+      <div style="display:flex; gap:12px; align-items:center;">
+        <div style="font-weight:700">AI Assistant</div>
+        <div class="muted">— demo mode</div>
+      </div>
+      <div class="muted">Messages: <span id="count">1</span></div>
+    </div>
+
+    <div class="chat-scroll" id="messages" aria-live="polite">
+      <!-- messages injected here -->
+    </div>
+
+    <div class="composer" role="region" aria-label="Message composer">
+      <textarea id="input" placeholder="Сұрақ немесе тапсырма..."></textarea>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="send" id="sendBtn">Жіберу</button>
+        <button class="minor" id="retryBtn" title="Retry last">Retry</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ====== Chat app (front-end only) ======
+- Works offline: simulated AI (smart-ish rules)
+- Persistent: localStorage (: chatmaster_msgs)
+- Search: header search filters messages (Enter to apply)
+- Export: download conversation as .txt
+- Quick hook: replace sendToAI() to call your server /api/chat
+======================================== */
+
+const STORAGE_ = 'chatmaster_msgs_v1';
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const retryBtn = document.getElementById('retryBtn');
+const countEl = document.getElementById('count');
+const searchEl = document.getElementById('globalSearch');
+const downloadBtn = document.getElementById('downloadBtn');
+const btnClear = document.getElementById('btnClear');
+const btnExample = document.getElementById('btnExample');
+const btnTheme = document.getElementById('btnTheme');
+const connectBtn = document.getElementById('connectBtn');
+
+let msgs = [];
+let isTyping = false;
+let lastUserMessage = null;
+
+/* --- helpers --- */
+function nowTs(){ return Date.now(); }
+function fmtTime(ts){
+  const d = new Date(ts);
+  return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+function save(){ localStorage.setItem(STORAGE_, JSON.stringify(msgs)); updateCount(); }
+function load(){ try{ const raw = localStorage.getItem(STORAGE_KEY); msgs = raw ? JSON.parse(raw) : []; }catch(e){ msgs = [] } }
+function updateCount(){ countEl.textContent = msgs.length }
+function scrollToBottom(){ messagesEl.scrollTop = messagesEl.scrollHeight; }
+
+/* --- render --- */
+function render(filter=null){
+  messagesEl.innerHTML = '';
+  const list = filter ? msgs.filter(m=>m.text.toLowerCase().includes(filter.toLowerCase())) : msgs;
+  for(const m of list){
+    const bubble = document.createElement('div');
+    bubble.className = 'msg ' + (m.role==='user'?'user':'bot');
+    bubble.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="meta"><div class="ts">${fmtTime(m.ts)}</div></div>`;
+    messagesEl.appendChild(bubble);
+  }
+  scrollToBottom();
+  updateCount();
+}
+
+/* small escaper */
+function escapeHtml(s){ return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;') }
+
+/* --- initial state --- */
+load();
+if(msgs.length===0){
+  msgs.push({ role:'bot', text:'Сәлем! Мен ChatMaster. Қалай көмектесемін?', ts: nowTs() });
+  save();
+}
+render();
+
+/* --- simulated AI / or hook to real API --- */
+async function sendToAI(prompt){
+  // If you have a server proxy at /api/chat -> replace below with fetch
+  // Example (server must exist and protect API key):
+  // const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({message:prompt})});
+  // const json = await res.json(); return json.reply;
+
+  // ---- offline smart-ish simulation ----
+  await new Promise(r=>setTimeout(r, 300));           // small delay
+  // Very simple patterns to make replies feel real:
+  const low = prompt.toLowerCase();
+  if(low.includes('сертификат') || low.includes('portfolio') || low.includes('портфолио')){
+    return 'Тамаша идея. Мен сенің сайтқа лайық, адаптивті чат жасаймын: тілектеріңді толық жібер.';
+  }
+  if(low.includes('жаттығу') || low.includes('фитнес')) return 'Керемет — 5 күндік full-body бағдарлама жасап беремін. Қай деңгейң бар?';
+  if(low.includes('қалай') || low.includes('неге')) return 'Жақсы сұрақ — бұл мәселені шешу үшін алдымен қажетті деректер керек. Айтып берші: не істегің келеді?';
+  if(low.length < 10) return 'Кішкене нақтырақ айтсаң жақсырақ жауап беремін.';
+  // a basic paraphrase-ish fake: reverse fragments + polite wrapper
+  const words = prompt.split(/\s+/).slice(0,40);
+  const reply = 'Осы туралы: ' + words.reverse().join(' ') + '. Қосымша керек пе?';
+  return reply;
+}
+
+/* typing effect: create a placeholder and "type" the text in characters */
+async function typeAssistant(text){
+  const placeholder = { role:'bot', text:'', ts: nowTs() };
+  msgs.push(placeholder); save(); render();
+  let built = '';
+  isTyping = true;
+  for(const ch of text){
+    built += ch;
+    // update last message in msgs
+    msgs[msgs.length-1].text = built;
+    save();
+    render(searchEl.value||null);
+    await new Promise(r=>setTimeout(r, 8 + Math.random()*18));
+  }
+  isTyping = false;
+}
+
+/* Send user message and get reply */
+async function sendMessage(){
+  if(isTyping) return;
+  const raw = inputEl.value.replace(/\r/g,'');
+  const text = raw.trim();
+  if(!text) return;
+  // push user
+  const user = { role:'user', text, ts: nowTs() };
+  msgs.push(user); lastUserMessage = user.text;
+  inputEl.value = '';
+  save();
+  render(searchEl.value||null);
+  scrollToBottom();
+
+  // show small typing placeholder
+  msgs.push({ role:'bot', text:'', ts: nowTs() });
+  render(searchEl.value||null);
+  try{
+    const reply = await sendToAI(text);
+    // replace last bot (typing) with typed reply
+    msgs.pop();
+    await typeAssistant(reply);
+    save();
+    render(searchEl.value||null);
+  }catch(err){
+    msgs.pop();
+    msgs.push({ role:'bot', text:'Хат: сервер немесе ішкі қате.' + (err.message?(' '+err.message):''), ts: nowTs() });
+    save(); render();
+  }
+}
+
+/* ----- event handlers ----- */
+sendBtn.addEventListener('click', sendMessage);
+retryBtn.addEventListener('click', async ()=>{
+  if(!lastUserMessage) return;
+  // push retry conversation entry
+  msgs.push({ role:'user', text:lastUserMessage, ts: nowTs() });
+  save(); render();
+  // get reply
+  try{
+    const reply = await sendToAI(lastUserMessage);
+    await typeAssistant(reply);
+    save(); render();
+  }catch(e){
+    msgs.push({ role:'bot', text: 'Retry failed: ' + e.message, ts: nowTs() }); save(); render();
+  }
+});
+
+/* Enter to send, Shift+Enter newline */
+inputEl.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+
+/* search - on Enter apply, on empty show all */
+searchEl.addEventListener('keydown', (e)=>{
+  if(e.key==='Enter'){ e.preventDefault(); const q = searchEl.value.trim(); render(q||null); }
+});
+searchEl.addEventListener('input', ()=>{
+  if(searchEl.value===''){ render(); }
+});
+
+/* export conversation */
+downloadBtn.addEventListener('click', ()=>{
+  let text = msgs.map(m=>`[${m.role.toUpperCase()} ${new Date(m.ts).toLocaleString()}]\n${m.text}\n\n`).join('');
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'chatmaster_conversation.txt';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+/* clear */
+btnClear.addEventListener('click', ()=>{
+  if(!confirm('Барлық хабарламаларды өшіргің келе ме?')) return;
+  msgs = []; localStorage.removeItem(STORAGE_KEY);
+  msgs.push({role:'bot', text:'Сәлем! Мен ChatMaster. Қалай көмектесемін?', ts: nowTs()});
+  save(); render();
+});
+
+/* insert examples */
+btnExample.addEventListener('click', ()=>{
+  const examples = [
+    'Портфолио үшін мини чат жаса, адаптивті және эффекті бар.',
+    'Маған 7 күндік жаттығу жоспарын жаса.',
+    'Қалай Node.js сервер орнатамын?'
+  ];
+  for(const ex of examples){ msgs.push({role:'user', text:ex, ts: nowTs()}); msgs.push({role:'bot', text:'(мысал жауап) — жақсы сұрақ: '+ex, ts: nowTs()}); }
+  save(); render();
+});
+
+/* light/dark-ish toggle (simple) */
+btnTheme.addEventListener('click', ()=>{
+  document.documentElement.style.setProperty('--bg', '#0f2a1f');
+  alert('Theme toggle placeholder — can be expanded.'); // kept simple for now
+});
+
+/* Connect button: hint to integrate real server */
+connectBtn.addEventListener('click', ()=>{
+  alert('Егер серверің болса, sendToAI() функциясын /api/chat сияқты endpoint-ке ауыстырып, осы файлты қайта жүкте. Қолмен қалай қосу керек пе — мен көрсете алам.');
+});
+
+/* expose for console debugging */
+window.__chatmaster = { msgs, render, sendMessage, sendToAI };
+
+/* initial render */
+render();
+
+async function sendMessage() {
+  const input = document.getElementById("userInput").value;
+  const res = await fetch("/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: input }),
+  });
+  const data = await res.json();
+  document.getElementById("chat").innerHTML += `<p>${data.reply}</p>`;
+}
+
+
+</script>
+</body>
+</html>
